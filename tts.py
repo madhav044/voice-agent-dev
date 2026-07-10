@@ -1,22 +1,36 @@
-import asyncio
-import edge_tts
-import os
+import winsound
+from cartesia import Cartesia
+from config import CARTESIA_API_KEY
 
-VOICE = "en-US-AriaNeural"
+# Initialize Cartesia client
+client = Cartesia(api_key=CARTESIA_API_KEY)
 
-
-async def text_to_speech(text):
-
-    communicate = edge_tts.Communicate(
-        text=text,
-        voice=VOICE
-    )
-
-    await communicate.save("response.mp3")
+# Your Cartesia Voice ID
+VOICE_ID = "db6b0ed5-d5d3-463d-ae85-518a07d3c2b4"
 
 
 def speak(text):
+    try:
+        # Generate speech
+        response = client.tts.generate(
+            model_id="sonic-3.5",
+            transcript=text,
+            voice={
+                "mode": "id",
+                "id": VOICE_ID
+            },
+            output_format={
+                "container": "wav",
+                "encoding": "pcm_f32le",
+                "sample_rate": 44100
+            }
+        )
 
-    asyncio.run(text_to_speech(text))
+        # Save audio file
+        response.write_to_file("response.wav")
 
-    os.system("start response.mp3")
+        # Play audio and wait until it finishes
+        winsound.PlaySound("response.wav", winsound.SND_FILENAME)
+
+    except Exception as e:
+        print(f"\n❌ TTS Error: {e}")

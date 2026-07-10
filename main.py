@@ -1,4 +1,5 @@
-from services import ask_groq
+from services import ask_groq, speech_to_text
+from speech import record_audio
 from tts import speak
 from utils import save_chat
 
@@ -6,18 +7,31 @@ from utils import save_chat
 messages = []
 
 print("===================================")
-print("      Welcome to AI Chatbot")
-print("Type your question below.")
-print("Type 'exit' to quit.")
+print("      Welcome to AI Voice Chatbot")
+print("Speak your question.")
+print("Say 'exit' to quit.")
 print("===================================")
 
 while True:
 
-    # Get user input
-    user_input = input("\nYou: ")
+    # Wait for user before recording
+    input("\nPress Enter to start recording...")
+
+    # Record user's voice
+    audio_file = record_audio()
+
+    # Convert speech to text
+    user_input = speech_to_text(audio_file).strip()
+
+    print(f"\nYou: {user_input}")
+
+    # Skip empty recordings
+    if not user_input or user_input == ".":
+        print("\n⚠️ No speech detected. Please try again.")
+        continue
 
     # Exit chatbot
-    if user_input.lower() == "exit":
+    if "exit" in user_input.lower():
         print("\nGoodbye!")
         break
 
@@ -49,3 +63,6 @@ while True:
 
     # Speak AI response
     speak(ai_reply)
+
+    print("\n✅ Response completed.")
+    print("--------------------------------------------------")
